@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Azal Quotation</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<style>
+  :root {
+    --bg: #f8f8f8;
+    --ink: #111;
+    --muted: #444;
+    --accent: #222;
+    --table-border: #000;
+  }
+  * { box-sizing: border-box; }
+  body { font-family: Arial, sans-serif; margin: 20px; background-color: var(--bg); color: var(--ink); }
+  .header { text-align: center; border-bottom: 2px solid #000; padding-bottom: 10px; margin-bottom: 20px; }
+  .header img { max-height: 80px; display: block; margin: 0 auto 10px; }
+  .header h1 { margin: 0; letter-spacing: .5px; }
+  .company-info { text-align: center; font-size: 14px; }
+  .lang-switch { text-align:center; margin: 10px 0 16px; }
+  .lang-switch button { margin: 0 6px; padding: 6px 10px; cursor: pointer; }
+
+  .meta { display: grid; grid-template-columns: repeat(auto-fit,minmax(220px,1fr)); gap: 10px; align-items: center; margin-bottom: 10px; }
+  .meta label { font-weight: bold; margin-right: 6px; }
+  .meta input { width: 100%; padding: 6px; }
+
+  .section-title { background-color: var(--accent); color: #fff; padding: 6px; font-weight: bold; margin-top: 20px; }
+  table { width: 100%; border-collapse: collapse; margin-bottom: 10px; font-size: 14px; }
+  th, td { border: 1px solid var(--table-border); padding: 6px; text-align: center; }
+  th { background-color: var(--muted); color: #fff; }
+  td input { width: 100%; border: none; text-align: center; font-size: 14px; background: transparent; }
+  .currency { text-align: right; }
+
+  .section-footer { text-align: right; margin: 6px 0 14px; }
+  .section-footer strong { display: inline-block; }
+
+  .totals { text-align: right; font-size: 16px; margin-top: 10px; }
+  .totals input { width: 60px; text-align: center; }
+
+  textarea { width: 100%; height: 100px; margin-top: 10px; padding: 8px; }
+  footer { text-align: center; font-size: 12px; margin-top: 30px; color:#555; }
+  .cta { text-align:center; margin-top: 10px; }
+  .cta button { margin: 5px; padding: 8px 12px; cursor: pointer; }
+
+  @media print {
+    .lang-switch, .cta { display: none; }
+    body { background: #fff; }
+  }
+</style>
+</head>
+<body>
+  <div class="header">
+    <img src="assets/logo.png" alt="Azal Renovations Logo" id="companyLogo" />
+    <h1 id="quotationTitle">QUOTATION</h1>
+    <div class="company-info" id="companyInfo">
+      <strong>Azal Renovations</strong><br />
+      Phone: 0563161571 | Email: ahmadwahbi846@gmail.com
+    </div>
+  </div>
+
+  <div class="lang-switch">
+    <button type="button" id="btnEn">English</button>
+    <button type="button" id="btnAr">العربية</button>
+  </div>
+
+  <div class="meta">
+    <div><label id="quoteNoLabel" for="quoteNo">Quotation No:</label> <input type="text" id="quoteNo" value="#Q000646" /></div>
+    <div><label id="dateLabel" for="quoteDate">Date:</label> <input type="date" id="quoteDate" /></div>
+    <div><label id="expiryLabel" for="expiryDate">Expiry:</label> <input type="date" id="expiryDate" /></div>
+  </div>
+
+  <div id="sections"></div>
+
+  <div class="totals" id="totals">
+    <div id="subTotalLabel">SubTotal: AED <span id="subTotal">0.00</span></div>
+    <div id="vatLabel">VAT (<input type="number" id="vatRate" value="5" min="0" step="0.5" />%): AED <span id="vatTotal">0.00</span></div>
+    <div><strong id="totalLabel">Total: AED <span id="grandTotal">0.00</span></strong></div>
+  </div>
+
+  <div>
+    <h3 id="notesLabel">Notes</h3>
+    <textarea id="notes">All furniture, decor and design solutions will be made in accordance with the client’s budget. Prices may adjust after design finalization or material selections. Validity 30 days.</textarea>
+  </div>
+
+  <div>
+    <h3 id="bankDetailsLabel">Bank Details</h3>
+    <textarea id="bankDetails">Bank: EMIRATES ISLAMIC BANK
+Account Number: 3708485008301
+IBAN: AE090340003708485008301</textarea>
+  </div>
+
+  <div class="cta">
+    <button type="button" id="addSectionBtn">+ Add Section</button>
+    <button type="button" id="savePDFBtn">Save PDF</button>
+  </div>
+
+  <footer>© 2025 Azal Renovations - All rights reserved</footer>
+
+<script>
+(function(){
+  const fmt = n => Number(n || 0).toLocaleString('en-US',{minimumFractionDigits:2, maximumFractionDigits:2});
+
+  const translations = {
+    en: {
+      quotation: "QUOTATION",
+      quoteNo: "Quotation No:",
+      date: "Date:",
+      expiry: "Expiry:",
+      subTotal: "SubTotal:",
+      vat: "VAT",
+      total: "Total:",
+      notes: "Notes",
+      bankDetails: "Bank Details",
+      addSection: "+ Add Section",
+      savePDF: "Save PDF",
+      addRow: "+ Add Row",
+      sectionTotal: "Section Total: AED",
+      headers: ["Code","Item","Unit Type","Quantity","Price","Total"]
+    },
+    ar: {
+      quotation: "عرض سعر",
+      quoteNo: "رقم العرض:",
+      date: "التاريخ:",
+      expiry: "الصلاحية:",
+      subTotal: "الإجمالي الفرعي:",
+      vat: "ضريبة القيمة المضافة",
+      total: "الإجمالي الكلي:",
+      notes: "ملاحظات",
+      bankDetails: "بيانات البنك",
+      addSection: "+ إضافة قسم",
+      savePDF: "حفظ PDF",
+      addRow: "+ إضافة بند",
+      sectionTotal: "إجمالي القسم: درهم",
+      headers: ["الكود","البند","الوحدة","الكمية","السعر","الإجمالي"]
+    }
+  };
+
+  let currentLang = 'en';
+  const initialSections = [{"name": "JOINERY WORK", "rows": [["SE-532", "Reception Partition Wall", "pcs", 1, 23625], ["SE-532", "Hairdressing and Styling Area", "pcs", 1, 25200], ["SE-532", "Manicure Station Storage", "pcs", 1, 4430], ["SE-532", "Display areas", "pcs", 1, 4900], ["DO-236", "Door (Custom-made) (bathroom & storage room)", "pcs", 2, 4050], ["DO-236", "Sliding Door (VIP room & pantry)", "pcs", 1, 4430], ["SE-532", "CUSTOM VANITY - VIP room", "pcs", 1, 4900]]}, {"name": "Aluminium & Glass Works", "rows": [["SE-532", "Storefront Window + Door", "ls", 1, 28000], ["SE-532", "Alternative Wood Blinds", "ls", 1, 10140], ["SE-532", "Office Glass", "ls", 1, 7933], ["SE-532", "Printed stickers for glass", "pcs", 5, 680], ["GL-532", "Glass table top", "pcs", 3, 560]]}, {"name": "SANITARYWEAR", "rows": [["SE-532", "TALL BASIN MIXER (VIP room and toilet)", "pcs", 2, 860], ["MA-532", "BOTTLE TRAP FOR WASHBASIN", "pcs", 1, 104], ["23-303", "BOTTLE TRAP FOR WASHBASIN", "pcs", 1, 55], ["MA-532", "HEIMBERG-SMILE ANGLE VALVE", "pcs", 14, 60], ["TI-532", "HEIMBERG-VOLA TOILET PAPER HOLDER", "pcs", 1, 100], ["MA-532", "HEIMBERG-SMILE FLOOR STANDING BACK TO WALL WC 3 IN 1", "pcs", 1, 1500], ["TI-349", "HEIMBERG WATER SPRAY", "pcs", 1, 300], ["MA-532", "FLOOR DRAIN (bathrooms & kitchen)", "pcs", 2, 120], ["SE-532", "HEIMBERG COUNTERTOP WASH BASIN - VIP ROOM", "pcs", 1, 1200]]}, {"name": "TILES", "rows": [["RA-349", "Riset White Marble Porcelain Tile - Glossy (60x120)", "m²", 90, 80], ["TI-532", "Beige Travertino Wall Tiles", "m²", 20, 55], ["RA-349", "Lounge Stone Gres Porcelain Tile (30x60)", "m²", 5, 55], ["FL-532", "Floor Skirting (Tile)", "lm", 60, 29], ["TI-532", "Marble Threshold Border with LED lights", "lm", 7.2, 0]]}, {"name": "WRAPPING AND WALL PAINT WORKS", "rows": [["PA-01", "Final Paint Wall & ceilings", "m²", 65, 35], ["WA-157", "Paint (Jotun) 1876 WILD EARL", "m²", 250, 10], ["WR-04", "Wrapping of existing manicure table", "pcs", 3, 700]]}, {"name": "ELECTRICAL", "rows": [["CE-107", "Spotlight + Aluminum Black Square Frame", "pcs", 78, 61], ["CE-107", "Track LED lights", "lm", 14, 150], ["SE-532", "Decorative Lighting for Entrance & Reception", "pcs", 2, 230], ["SE-532", "Decorative light", "pcs", 3, 255]]}, {"name": "PLEASE NOTE", "rows": [["PR-03", "PLEASE NOTE", "ls", 1, 0]]}];
+
+  function bindRowInputs(tr){ tr.querySelectorAll('input').forEach(i => i.addEventListener('input', updateTotals)); }
+
+  function createSection(name, rows = []){
+    const sectionsEl = document.getElementById('sections');
+    const t = translations[currentLang];
+    const section = document.createElement('div');
+    section.className = 'section';
+
+    const theadCells = t.headers.map(h => `<th>${h}</th>`).join('');
+    const tbodyRows = rows.map(r => `
+      <tr>
+        <td><input value="${r[0]}"/></td>
+        <td><input value="${r[1]}"/></td>
+        <td><input value="${r[2]}"/></td>
+        <td><input type="number" value="${r[3]}"/></td>
+        <td><input type="number" value="${r[4]}"/></td>
+        <td class="lineTotal currency">${fmt(r[3]*r[4])}</td>
+      </tr>`).join('');
+
+    section.innerHTML = `
+      <div class="section-title">${name}</div>
+      <table>
+        <thead><tr>${theadCells}</tr></thead>
+        <tbody>${tbodyRows}</tbody>
+      </table>
+      <div class="section-footer">
+        <button type="button" class="addRowBtn">${t.addRow}</button>
+        <strong><span class="sectionTotalLabel">${t.sectionTotal}</span> <span class="sectionTotal">0.00</span></strong>
+      </div>`;
+
+    sectionsEl.appendChild(section);
+    section.querySelectorAll('tbody tr').forEach(bindRowInputs);
+    section.querySelector('.addRowBtn')?.addEventListener('click', () => {
+      const tbody = section.querySelector('tbody');
+      const row = document.createElement('tr');
+      row.innerHTML = `
+        <td><input/></td>
+        <td><input/></td>
+        <td><input/></td>
+        <td><input type='number' value='0'/></td>
+        <td><input type='number' value='0'/></td>
+        <td class='lineTotal currency'>0.00</td>`;
+      tbody.appendChild(row);
+      bindRowInputs(row);
+      updateTotals();
+    });
+    updateTotals();
+  }
+
+  function updateTotals(){
+    let subTotal = 0;
+    document.querySelectorAll('#sections > .section').forEach(section => {
+      let sectionTotal = 0;
+      section.querySelectorAll('tbody tr').forEach(row => {
+        const inputs = row.querySelectorAll('input');
+        const qty = parseFloat(inputs[3]?.value) || 0;
+        const price = parseFloat(inputs[4]?.value) || 0;
+        const line = qty * price;
+        row.querySelector('.lineTotal').textContent = fmt(line);
+        sectionTotal += line;
+      });
+      section.querySelector('.sectionTotal').textContent = fmt(sectionTotal);
+      subTotal += sectionTotal;
+    });
+    const rate = parseFloat(document.getElementById('vatRate').value) || 0;
+    const vat = subTotal * (rate/100);
+    document.getElementById('subTotal').textContent = fmt(subTotal);
+    document.getElementById('vatTotal').textContent = fmt(vat);
+    document.getElementById('grandTotal').textContent = fmt(subTotal + vat);
+  }
+
+  function setLanguage(lang){
+    currentLang = lang;
+    const t = translations[lang];
+    document.getElementById('quotationTitle').textContent = t.quotation;
+    document.getElementById('quoteNoLabel').textContent = t.quoteNo;
+    document.getElementById('dateLabel').textContent = t.date;
+    document.getElementById('expiryLabel').textContent = t.expiry;
+    document.getElementById('notesLabel').textContent = t.notes;
+    document.getElementById('bankDetailsLabel').textContent = t.bankDetails;
+    document.getElementById('addSectionBtn').textContent = t.addSection;
+    document.getElementById('savePDFBtn').textContent = t.savePDF;
+
+    const subLbl = document.getElementById('subTotalLabel');
+    const vatLbl = document.getElementById('vatLabel');
+    const totalLbl = document.getElementById('totalLabel');
+    subLbl.childNodes[0].nodeValue = t.subTotal + ' AED ';
+    vatLbl.childNodes[0].nodeValue = t.vat + ' (';
+    totalLbl.childNodes[0].nodeValue = t.total + ' AED ';
+
+    document.querySelectorAll('#sections .section').forEach(sec => {
+      const ths = sec.querySelectorAll('thead th');
+      t.headers.forEach((h,i)=>{ if(ths[i]) ths[i].textContent = h; });
+      const secLabel = sec.querySelector('.sectionTotalLabel'); if(secLabel) secLabel.textContent = t.sectionTotal;
+      const addRowBtn = sec.querySelector('.addRowBtn'); if(addRowBtn) addRowBtn.textContent = t.addRow;
+    });
+
+    if (lang === 'ar') { document.documentElement.lang='ar'; document.documentElement.dir='rtl'; }
+    else { document.documentElement.lang='en'; document.documentElement.dir='ltr'; }
+  }
+
+  function addSection(){
+    const name = prompt(currentLang === 'ar' ? 'اكتب اسم القسم' : 'Enter section name');
+    if(name && name.trim()) createSection(name.trim(), []);
+  }
+
+  function printPDF(){ window.print(); }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    document.getElementById('btnEn').addEventListener('click', () => setLanguage('en'));
+    document.getElementById('btnAr').addEventListener('click', () => setLanguage('ar'));
+    document.getElementById('addSectionBtn').addEventListener('click', addSection);
+    document.getElementById('savePDFBtn').addEventListener('click', printPDF);
+    document.getElementById('vatRate').addEventListener('input', updateTotals);
+
+    const today = new Date(); const pad=n=>String(n).padStart(2,'0');
+    const dateInput = document.getElementById('quoteDate');
+    if (!dateInput.value) dateInput.value = `${today.getFullYear()}-${pad(today.getMonth()+1)}-${pad(today.getDate())}`;
+    const expiry = new Date(today); expiry.setDate(expiry.getDate()+30);
+    const expiryInput = document.getElementById('expiryDate');
+    if (!expiryInput.value) expiryInput.value = `${expiry.getFullYear()}-${pad(expiry.getMonth()+1)}-${pad(expiry.getDate())}`;
+
+    initialSections.forEach(s => createSection(s.name, s.rows));
+    setLanguage('en');
+    updateTotals();
+  });
+})();
+</script>
+</body>
+</html>
